@@ -47,3 +47,7 @@ INSERT INTO livros (
 (8, 'O Pequeno Príncipe', 'Antoine de Saint-Exupéry', 1943, 'Fábula', TRUE),
 (9, 'A Metamorfose', 'Franz Kafka', 1915, 'Ficção', FALSE),
 (10, 'Memórias Póstumas de Brás Cubas', 'Machado de Assis', 1881, 'Romance', TRUE);
+
+
+// teste
+npm install -D vitest supertest
