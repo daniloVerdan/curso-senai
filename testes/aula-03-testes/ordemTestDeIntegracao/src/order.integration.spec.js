@@ -3,13 +3,13 @@ import request from 'supertest'
 import { orders } from './db'
 import { app } from './order.js'
 
-describe('GET /orders (Integração)', () => {
+describe('testar endpoints', () => {
     beforeAll(async () => {
         await app.ready()
     })
 
     afterAll(async () => {
-        await app.ready()
+        await app.close()
     })
 
     it('GET /orders', async () => {
@@ -23,7 +23,7 @@ describe('GET /orders (Integração)', () => {
         const payload = { id: orders.length + 1, price: 399.00 }
 
         const response = await request(app.server).post('/orders').send(payload)
-
+        
         expect(response.status).toBe(201)
         expect(response.body).toMatchObject(payload)
     })
@@ -32,9 +32,18 @@ describe('GET /orders (Integração)', () => {
         const index = orders.length
         orders.push({ id: index, price: 0 })
 
-        const response = await request(app.server).delete(`/orders/${index}`).send({ id: index, price: 20.00 })
+        const response = await request(app.server).delete(`/orders/${index}`)
+        
+        expect(response.status).toBe(202)
+    })
 
+    it('PUT /orders', async () => {
+        const index = orders.length
+        orders.push({ id: index, price: 0 })
+
+        const response = await request(app.server).put(`/orders`).send({ id: index, price: 20.00 })
+        
         expect(response.status).toBe(200)
-        expect(orders.find(order => order.id === index))
+        expect(response.body).toMatchObject({ id: index, price: 20.00 })
     })
 })
