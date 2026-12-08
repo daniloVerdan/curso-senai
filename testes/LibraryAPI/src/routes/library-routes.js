@@ -1,6 +1,9 @@
-import { listAllLivros } from '../controller/library-controller.js'
+import { deleteLivros, getAllLivros, postLivros, putLivros } from '../controller/library-controller.js'
 
-export async function livrosRoutes(app) {
+export async function booksRoutes(app) {
 
-    app.get('/', listAllLivros)
+    app.get('/', getAllLivros)
+    app.post('/', postLivros)
+    app.put('/:id', putLivros)
+    app.delete('/:id', deleteLivros)
 }

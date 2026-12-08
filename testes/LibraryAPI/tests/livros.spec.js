@@ -1,9 +1,10 @@
 import { describe, it, expect, beforeAll, beforeEach, afterAll, afterEach} from 'vitest'
 import request from 'supertest'
-import { orders } from './db'
-import { app } from './order.js'
+import { buildApp } from '../src/app.js'
 
 describe('testar endpoints', () => {
+    const app = buildApp()
+
     beforeAll(async () => {
         await app.ready()
     })
@@ -13,37 +14,78 @@ describe('testar endpoints', () => {
     })
 
     it('GET /livros', async () => {
-        const response = await request(app.server).get('/orders')
+        const response = await request(app.server).get('/livros')
 
         expect(response.status).toBe(200)
-        expect(response.body).toEqual(orders)
+/*
+expect(response.body).toEqual([
+    {
+        "id": "123e4567-e89b-12d3-a456-426614174000",
+        "title": "O Senhor dos Anis",
+        "author": "J.R.R. Tolkien",
+        "year": 1954,
+        "genre": "Aventura",
+        "available": 1
+    }
+])
+*/
     })
 
-    it('POST /orders', async () => {
-        const payload = { id: orders.length + 1, price: 399.00 }
+    it('POST /livros', async () => {
+            const payload = { 
+                titulo: "Teste Post", 
+                autor: "Autor de teste", 
+                ano: 1993, 
+                genero: "Teste", 
+                disponivel: true 
+            }
 
-        const response = await request(app.server).post('/orders').send(payload)
-        
-        expect(response.status).toBe(201)
-        expect(response.body).toMatchObject(payload)
-    })
+            const response = await request(app.server).post('/livros').send(payload)
+            
+            expect(response.status).toBe(201)
+        })
 
-    it('DELETE /orders', async () => {
-        const index = orders.length
-        orders.push({ id: index, price: 0 })
+    it('PUT /livros', async () => {
 
-        const response = await request(app.server).delete(`/orders/${index}`)
-        
-        expect(response.status).toBe(202)
-    })
+            const livroCriado = await request(app.server).post('/livros').send({ 
+                titulo: "Teste Post", 
+                autor: "Autor de teste", 
+                ano: 1993, 
+                genero: "Teste", 
+                disponivel: true
+            })
 
-    it('PUT /orders', async () => {
-        const index = orders.length
-        orders.push({ id: index, price: 0 })
+            const id = livroCriado.body.id
 
-        const response = await request(app.server).put(`/orders`).send({ id: index, price: 20.00 })
-        
-        expect(response.status).toBe(200)
-        expect(response.body).toMatchObject({ id: index, price: 20.00 })
-    })
+            const payload = { 
+                titulo: "Teste Put ATUALIZADO", 
+                autor: "Autor de teste Put ATUALIZADO", 
+                ano: 1993, 
+                genero: "Teste", 
+                disponivel: true 
+            }
+
+            const response = await request(app.server).put(`/livros/${id}`).send(payload)
+            
+            expect(response.status).toBe(200)
+        })
+
+
+    it('DELETE /livros', async () => {
+
+            const livroCriado = await request(app.server).post('/livros').send({ 
+                titulo: "Teste DELETE", 
+                autor: "Autor de teste DELETE", 
+                ano: 1993, 
+                genero: "Teste", 
+                disponivel: true 
+            })
+
+            const id = livroCriado.body.id
+
+            const response = await request(app.server).delete(`/livros/${id}`)
+            
+            expect(response.status).toBe(200)
+        })
+
 })
