@@ -15,4 +15,10 @@ describe('POST /api/hospedes', () => {
       .send({
          nome: 'Danilo', email: 'danilo@gmail.com'
       })
+    expect(response.status).toBe(201)
+    expect(response.body).toEqual({
+      id: 1,
+      nome: 'Danilo',
+      email: '
+    })
 })
